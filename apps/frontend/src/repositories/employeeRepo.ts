@@ -12,10 +12,13 @@ export const employeeRepo = {
         return response.json() as Promise<Department[]>;
     },
 
-    async createEmployee(firstName: string, departmentName: string): Promise<AddEmployeeResult> {
+    async createEmployee(firstName: string, departmentName: string, token: string): Promise<AddEmployeeResult> {
         const response = await fetch(`${apiUrl}/api/employees`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: "Bearer " + token,
+            },
             body: JSON.stringify({ firstName, departmentName }),
         });
         if (response.status !== 201 && response.status !== 400) {
