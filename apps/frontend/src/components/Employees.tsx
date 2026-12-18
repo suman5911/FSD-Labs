@@ -1,3 +1,5 @@
+import { Show, useAuth } from "@clerk/react";
+import { LoginPrompt } from "./LoginPrompt";
 import { useEffect, useState } from "react";
 import type { Department } from "../models/employee";
 import { employeeService } from "../services/employeeService";
@@ -5,6 +7,7 @@ import { EmployeeDirectory } from "./EmployeeDirectory";
 import { EmployeeForm } from "./EmployeeForm";
 
 export function Employees() {
+    const { getToken } = useAuth();
     const [departments, setDepartments] = useState<Department[]>([]);
     const [error, setError] = useState("");
 
@@ -15,7 +18,9 @@ export function Employees() {
     }, []);
 
     async function handleAddEmployee(firstName: string, departmentName: string) {
-        const result = await employeeService.createEmployee(firstName, departmentName);
+        const token = await getToken();
+        if (!token) throw new Error("Please log in again.");
+        const result = await employeeService.createEmployee(firstName, departmentName, token);
         if (result.success) {
             setDepartments(await employeeService.getDepartments());
         }
@@ -26,7 +31,9 @@ export function Employees() {
         <>
             {error && <p className="validation-error">{error}</p>}
             <EmployeeDirectory departments={departments} />
-            <EmployeeForm departments={departments} onAddEmployee={handleAddEmployee} />
+            <Show when="signed-in" fallback={<LoginPrompt entry="an employee" />}>
+                <EmployeeForm departments={departments} onAddEmployee={handleAddEmployee} />
+            </Show>
         </>
     );
 }

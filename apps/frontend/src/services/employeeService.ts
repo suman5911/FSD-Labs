@@ -12,7 +12,7 @@ export const employeeService = {
         return employeeRepo.getDepartments();
     },
 
-    async createEmployee(firstName: string, departmentName: string): Promise<AddEmployeeResult> {
+    async createEmployee(firstName: string, departmentName: string, token: string): Promise<AddEmployeeResult> {
         const cleanName = firstName.trim();
         const firstNameError = cleanName.length < 3
             ? "First name must have at least 3 characters."
@@ -25,6 +25,6 @@ export const employeeService = {
         if (firstNameError || departmentError) {
             return { success: false, firstNameError, departmentError };
         }
-        return employeeRepo.createEmployee(cleanName, departmentName);
+        return employeeRepo.createEmployee(cleanName, departmentName, token);
     },
 };

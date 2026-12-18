@@ -12,6 +12,14 @@ export const roleService = {
         return roleRepo.getRoles();
     },
 
+    async getRolePage(page: number) {
+        const pageSize = 6;
+        const total = await roleRepo.countRoles();
+        const totalPages = Math.max(1, Math.ceil(total / pageSize));
+        const roles = await roleRepo.getRoles(page, pageSize);
+        return { roles, totalPages };
+    },
+
     async createRole(firstName: unknown, lastName: unknown, role: unknown): Promise<AddRoleResult> {
         const cleanFirstName = typeof firstName === "string" ? firstName.trim() : "";
         const cleanLastName = typeof lastName === "string" ? lastName.trim() : "";
