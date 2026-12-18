@@ -1,3 +1,5 @@
+import { Show } from "@clerk/react";
+import { LoginPrompt } from "./LoginPrompt";
 import { useEffect, useState } from "react";
 import { roleService } from "../services/roleService";
 import type { Role } from "../models/role";
@@ -7,14 +9,29 @@ export function Organization() {
     const [organization, setOrganization] = useState<Role[]>([]);
     const [error, setError] = useState("");
 
-    async function refreshRoles() {
-        setOrganization(await roleService.getRoles());
+    const [page, setPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const [loading, setLoading] = useState(true);
+
+    function loadPage(pageNumber: number) {
+        return roleService.getRoles(pageNumber)
+            .then((result) => {
+                setError("");
+                setOrganization(result.roles);
+                setTotalPages(result.totalPages);
+                setPage(pageNumber);
+            })
+            .catch(() => setError("Could not load roles from the back-end."))
+            .finally(() => setLoading(false));
+    }
+
+    function changePage(pageNumber: number) {
+        setLoading(true);
+        return loadPage(pageNumber);
     }
 
     useEffect(() => {
-        roleService.getRoles()
-            .then(setOrganization)
-            .catch(() => setError("Could not load roles from the back-end."));
+        void loadPage(1);
     }, []);
 
     return (
@@ -31,8 +48,19 @@ export function Organization() {
                         </div>
                     ))}
                 </div>
+                <div className="page-controls">
+                    <button disabled={loading || page === 1} onClick={() => changePage(page - 1)}>
+                        Previous
+                    </button>
+                    <span aria-live="polite">{loading ? "Loading..." : `Page ${page} of ${totalPages}`}</span>
+                    <button disabled={loading || page === totalPages} onClick={() => changePage(page + 1)}>
+                        Next
+                    </button>
+                </div>
             </main>
-            <RoleForm onRoleAdded={refreshRoles} />
+            <Show when="signed-in" fallback={<LoginPrompt entry="an organization role" />}>
+                <RoleForm onRoleAdded={() => changePage(1)} />
+            </Show>
         </>
     );
 }
