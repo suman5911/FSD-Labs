@@ -142,3 +142,34 @@ footer {
 .organization-person span:last-child {
     text-align: right;
 }
+.site-nav {
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.site-nav button,
+.employee-form-section > button {
+    color: #164e81;
+    background: none;
+    padding: 0;
+    border: 0;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.site-nav button {
+    margin-left: auto;
+}
+
+.page-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.page-controls button {
+    padding: 6px 12px;
+}
