@@ -1,8 +1,10 @@
+import { useAuth } from "@clerk/react";
 import { useState, type FormEvent } from "react";
 import { useFormInput } from "./useFormInput";
 import { roleService } from "../services/roleService";
 
 export function useRoleForm(onRoleAdded: () => Promise<void>) {
+    const { getToken } = useAuth();
     const firstName = useFormInput();
     const lastName = useFormInput();
     const role = useFormInput();
@@ -12,7 +14,9 @@ export function useRoleForm(onRoleAdded: () => Promise<void>) {
         event.preventDefault();
         setSubmitError("");
         try {
-            const result = await roleService.createRole(firstName.value, lastName.value, role.value);
+            const token = await getToken();
+            if (!token) throw new Error("Please log in again.");
+            const result = await roleService.createRole(firstName.value, lastName.value, role.value, token);
             firstName.validate(() => result.firstNameError ? [result.firstNameError] : []);
             lastName.validate(() => result.lastNameError ? [result.lastNameError] : []);
             role.validate(() => result.roleError ? [result.roleError] : []);
